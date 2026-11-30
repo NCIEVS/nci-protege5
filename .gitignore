@@ -19,3 +19,5 @@ nci-protege5
 scripts/nci-protege5
 scripts/nci-protege5-pellet
 scripts/metaproject-admin/meta-admin-app
+
+data/catalog-*.xml
