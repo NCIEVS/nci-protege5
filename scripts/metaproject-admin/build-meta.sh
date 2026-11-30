@@ -1,42 +1,32 @@
 #!/bin/sh -e
+# Builds the standalone server-administration app from the same Protégé the editor ships (one $TAG
+# across every repo), restricted to the admin plugin by the extension allow-list in
+# meta-admin-extensions.txt -- no Protégé fork. Usage: ./build-meta.sh <tag> <github-account>
 NOW=`date +"%m_%d_%Y"`
 TAG=$1
 TARGET=$2
+[ -n "$TAG" ] && [ -n "$TARGET" ] || { echo "usage: $0 <tag> <github-account>"; exit 1; }
+APP=protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT
 rm -Rf meta-admin-app
 mkdir meta-admin-app
 cd meta-admin-app
-git clone https://github.com/$TARGET/owlapi.git
-cd owlapi
-git checkout $TAG
-mvn clean install -DskipTests=true
-cd ..
-git clone https://github.com/$TARGET/binaryowl.git
-cd binaryowl
-git checkout $TAG
-mvn clean install -DskipTests=true
-cd ..
-git clone https://github.com/$TARGET/metaproject.git
-cd metaproject
-git checkout $TAG
-mvn clean install -DskipTests=true
-cd ..
-git clone https://github.com/$TARGET/protege.git
-cd protege
-git checkout $TAG
-mvn clean install -DskipTests=true
-mkdir protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins
-cp ../../run-meta-admin.sh protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/run.sh
-cd ../
-git clone https://github.com/$TARGET/metaproject-admin.git
-cd metaproject-admin
-git checkout $TAG
-mvn clean install -DskipTests=true
-cd ../
-cp metaproject/target/metaproject-1.0.3-SNAPSHOT.jar protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins
-cp metaproject-admin/target/metaproject-admin-*-SNAPSHOT.jar protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins
+# Protégé's build dependencies, in the same order as the editor build (build-ssh.sh).
+for r in owlapi binaryowl xmlcatalog owl-rdf-io owl-virtuoso metaproject protege metaproject-admin
+do
+    echo Building $r ...
+    git clone git@github.com:$TARGET/$r.git
+    cd $r
+    git checkout "$TAG"
+    mvn clean install -DskipTests=true
+    cd ..
+done
+zip -q -d $APP/lib/log4j-core-2.26.1.jar org/apache/logging/log4j/core/lookup/JndiLookup.class
+zip -q -d $APP/lib/log4j-core-2.26.1.jar org/apache/logging/log4j/core/appender/db/jdbc/JdbcAppender.class
+mkdir -p $APP/plugins
+cp ../run-meta-admin.sh $APP/run.sh
+cp ../meta-admin-extensions.txt $APP/conf/
+cp metaproject/target/metaproject-1.0.3-SNAPSHOT.jar $APP/plugins
+cp metaproject-admin/target/metaproject-admin-*-SNAPSHOT.jar $APP/plugins
 cp ../meta-admin.sh .
-cp ../run-meta-admin.sh .
-zip -r meta-admin-app-$NOW.zip protege run-meta-admin.sh
-tar -cvzf meta-admin-app-$NOW.tar.gz protege meta-admin.sh run-meta-admin.sh
-rm -r $HOME/.m2/repository/org/apache/struts
-
+zip -qr meta-admin-app-$NOW.zip protege meta-admin.sh
+tar -czf meta-admin-app-$NOW.tar.gz protege meta-admin.sh

@@ -1,0 +1,21 @@
+# Extensions the standalone server-administration app loads; everything else in the Protégé
+# distribution is suppressed. One unique id (<bundle>.<id>) per line; "<bundle>.*" allows a bundle.
+# Passed to Protégé via -Dprotege.extensions.allow (see run-meta-admin.sh).
+
+# Editor kit and File menu (Open/Save let admins load and save configuration files).
+org.protege.editor.owl.OWLEditorKitFactory
+org.protege.editor.core.application.menu.FileMenu
+org.protege.editor.core.application.menu.file.open
+org.protege.editor.core.application.menu.file.openrecent
+org.protege.editor.core.application.menu.file.save
+org.protege.editor.core.application.menu.file.saveas
+org.protege.editor.core.application.menu.file.close
+org.protege.editor.core.application.ResetPreferencesAction
+
+# Server connection: session hook and Server menu (Login comes from metaproject-admin).
+org.protege.editor.owl.client.ClientSession
+org.protege.editor.owl.client.Server
+org.protege.editor.owl.client.Logout
+
+# The administration tab, its views and its Login menu item.
+metaproject-admin.*
