@@ -5,15 +5,30 @@ TARGET=$2
 cd nci-protege5
 
 
-for p in lucene-search-tab metaproject-admin revision-history sparql-query-plugin evs-history nci-edit-tab
+for p in revision-history sparql-query-plugin evs-history nci-edit-tab
 do
     echo Building $p ...
-    git clone https://github.com/$TARGET/$p.git
+    git clone git@github.com:$TARGET/$p.git
     cd $p
-    git checkout $TAG
+    git checkout "$TAG"
     mvn clean install -DskipTests=true
     cp target/$p*SNAPSHOT.jar ../protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins
     cd ..
+done
+
+# build-ssh.sh archives the client before these plugins exist; rebuild any existing archives so they include them.
+for z in nci-protege5-*.zip
+do
+    [ -f "$z" ] || continue
+    echo Repackaging $z ...
+    rm "$z"
+    zip -qr "$z" protege run-server.sh run-protege.sh
+done
+for t in nci-protege5-*.tar.gz
+do
+    [ -f "$t" ] || continue
+    echo Repackaging $t ...
+    tar -czf "$t" protege run-server.sh run-protege.sh
 done
 
 

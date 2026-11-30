@@ -1,27 +1,16 @@
-#!/bin/sh
-NOW=`date +"%m_%d_%Y"`
+#!/bin/sh -e
 TAG=$1
 MSG=$2
 TARGET=$3
-echo $MSG
-cd ../..
-cd evs-history
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
-cd ../lucene-search-tab
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
-cd ../metaproject-admin
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
-cd ../nci-edit-tab
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
-cd ../revision-history
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
-cd ../sparql-query-plugin
-git tag -d $TAG
-git push $TARGET :refs/tags/$TAG
+echo "$MSG"
+cd ../../projs
+for p in evs-history nci-edit-tab revision-history sparql-query-plugin
+do
+    cd "$p"
+    # Tolerate a tag that was already removed so one miss doesn't strand the rest.
+    git tag -d "$TAG" || true
+    git push "$TARGET" ":refs/tags/$TAG" || true
+    cd ..
+done
 
 
