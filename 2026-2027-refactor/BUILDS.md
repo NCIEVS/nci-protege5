@@ -60,6 +60,34 @@ the client's `plugins/` folder, then rebuilds the existing zip and tar.gz so the
 **Step 5** writes `scripts/metaproject-admin/meta-admin-app/`, including
 `meta-admin-app-<date>.zip` and `.tar.gz`. Run it with `./meta-admin.sh`.
 
+## Startup scripts
+
+Step 2 replaces the stock launchers in the built client and server with NCI ones, so a build starts
+with the same JVM settings as the Eclipse `editor` and `protege-server` launchers:
+
+| Script in `scripts/` | Installed as | Key settings |
+|---|---|---|
+| `run-editor.sh` | the client's `run.sh` | `-Xmx12000M`, `-Dnci.lazyHierarchy=true` |
+| `run-server-dist.sh` | the server's `run.sh` and `run-background.sh` | `-Xmx18000M`, `-Dorg.protege.owl.server.update_triplestore=true`, `-Dnci.classify.timers=true`, `-Dclient.server.comm.level=debug`, `-Dprotege.logging.level=error` |
+
+Two of these settings are required, not tuning:
+
+- **`nci.lazyHierarchy=true` (client).** Without it the client runs the in-memory model: the class
+  tree shows codes instead of labels until each class is clicked, and the Reasoner menu classifies
+  only the classes browsed so far.
+- **`update_triplestore=true` (server).** Without it the server doesn't write commits to Virtuoso,
+  so lazy clients never see them.
+
+`run-server-dist.sh` runs in the foreground as `run.sh` and detaches (`nohup`, output to
+`console.txt`) when invoked as `run-background.sh`. The stock `run-background.sh` had SSL keystore
+options with a placeholder password; they're not carried over, so add them back if a deployment
+serves HTTPS directly.
+
+`run-protege.sh` and `run-server.sh` go at the top of the zip and tar.gz; each changes into the
+client or server folder and runs its `run.sh`.
+
+To change a setting, edit the script in `scripts/` and keep the matching Eclipse launcher in step.
+
 ## Development plugins: capturing current state
 
 `evs-history`, `nci-edit-tab`, `revision-history` and `sparql-query-plugin` are under active
