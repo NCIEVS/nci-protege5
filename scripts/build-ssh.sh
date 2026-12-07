@@ -88,6 +88,8 @@ cp ../../run-editor.sh protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-in
 cd protege-editor-owl/target/server-distribution
 zip -q -d server/lib/log4j-core-2.26.1.jar org/apache/logging/log4j/core/lookup/JndiLookup.class
 zip -q -d server/lib/log4j-core-2.26.1.jar org/apache/logging/log4j/core/appender/db/jdbc/JdbcAppender.class
+cp ../../../../../run-server-dist.sh server/run.sh
+cp ../../../../../run-server-dist.sh server/run-background.sh
 cp -R server ../../../../protege-server/target/server-distribution
 cd ../../..
 cp ../metaproject/target/metaproject-1.0.3-SNAPSHOT.jar ../protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins

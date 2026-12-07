@@ -37,6 +37,11 @@ The tag scripts find repositories by relative path, so this layout must be kept:
 | 4. Build plugins into the client | `scripts/` | `./plugins-build.sh <plugin-tag> <github-account>` |
 | 5. Build the admin app | `scripts/metaproject-admin/` | `./build-meta.sh <tag> <github-account>` |
 
+The build scripts (steps 2, 4 and 5) run each repo's unit tests and stop on a failure. Pass
+`--skip-tests` as the first argument to skip them, e.g. `./build-ssh.sh --skip-tests <tag> <github-account>`.
+The owlapi fork's upstream suite is always skipped. xmlcatalog's `IRIMapperTest` fetches pizza.owl
+from protege.stanford.edu, so a tested build needs network access (it already needs it to clone).
+
 `<remote>` is the git remote to push tags to (e.g. `origin`); `<github-account>` is the GitHub
 account to clone from (e.g. `ncievs`). `untagger.sh` and `plugin-untagger.sh` take the same
 arguments and delete a tag locally and on the remote.

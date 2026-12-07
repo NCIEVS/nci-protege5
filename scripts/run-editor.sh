@@ -8,13 +8,14 @@ while [ -h "$SOURCE" ]; do # resolve $SOURCE until the file is no longer a symli
 done
 cd "$( cd -P "$( dirname "$SOURCE" )" && pwd )"
 
-java -Xmx8000M -Xms2000M \
+java -Xmx12000M -Xms2000M \
      -Xss16M \
      -Dlogback.configurationFile=conf/logback.xml \
      -Dprotege.logging.level=info \
      -DentityExpansionLimit=100000000 \
      -Dfile.encoding=UTF-8 \
      -Djava.util.prefs.PreferencesFactory=org.protege.editor.core.prefs.FileBackingStorePrefsFactory \
+     -Dnci.lazyHierarchy=true \
      -classpath lib/*:bundles/*:bin/*:/plugins/* \
      $CMD_OPTIONS org.protege.editor.core.ProtegeApplication $1
 
