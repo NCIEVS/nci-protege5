@@ -7,6 +7,9 @@
 # A UI-only plugin change now requires rebuilding/repackaging the client (and, if it touches any
 # wire/Lucene-index/inferred-graph contract, the server too).
 
+# Tests run by default; pass --skip-tests first to skip them (owlapi's upstream suite is always skipped).
+SKIP_TESTS=
+if [ "$1" = "--skip-tests" ]; then SKIP_TESTS=-DskipTests=true; shift; fi
 NOW=`date +"%m_%d_%Y"`
 TAG=$1
 TARGET=$2
@@ -24,32 +27,32 @@ cd ..
 git clone git@github.com:$TARGET/binaryowl.git
 cd binaryowl
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 git clone git@github.com:$TARGET/xmlcatalog.git
 cd xmlcatalog
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 git clone git@github.com:$TARGET/owl-rdf-io.git
 cd owl-rdf-io
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 git clone git@github.com:$TARGET/owl-virtuoso.git
 cd owl-virtuoso
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 git clone git@github.com:$TARGET/metaproject.git
 cd metaproject
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 git clone git@github.com:$TARGET/protege.git
 cd protege
 git checkout $TAG
-mvn clean install -DskipTests=true
+mvn clean install $SKIP_TESTS
 cd ..
 # Server-side plugins nci-curator and lucene-search-tab now build as modules of the protege reactor
 # above (same tag, same version), so there is no separate clone/build here. Their jars drive the

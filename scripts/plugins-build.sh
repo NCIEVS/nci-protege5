@@ -1,4 +1,7 @@
 #!/bin/sh -e
+# Tests run by default; pass --skip-tests first to skip them (owlapi's upstream suite is always skipped).
+SKIP_TESTS=
+if [ "$1" = "--skip-tests" ]; then SKIP_TESTS=-DskipTests=true; shift; fi
 NOW=`date +"%m_%d_%Y"`
 TAG=$1
 TARGET=$2
@@ -11,7 +14,7 @@ do
     git clone git@github.com:$TARGET/$p.git
     cd $p
     git checkout "$TAG"
-    mvn clean install -DskipTests=true
+    mvn clean install $SKIP_TESTS
     cp target/$p*SNAPSHOT.jar ../protege/protege-desktop/target/protege-5.1.2-SNAPSHOT-platform-independent/Protege-5.1.2-SNAPSHOT/plugins
     cd ..
 done
